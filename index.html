@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#091322" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <title>Page Explainer Bot</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,7 +24,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
     .title {
@@ -36,7 +37,7 @@
     .controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     select, .hdr-btn {
       background: #132844;
@@ -44,7 +45,7 @@
       border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 6px;
       padding: 5px 8px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       outline: none;
@@ -64,12 +65,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
     details.context-box summary::-webkit-details-marker { display: none; }
+    .ctx-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-btn {
+      background: #0e7490;
+      color: #ecfeff;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .context-inner {
       padding: 0 12px 10px;
       display: flex;
       flex-direction: column;
+      gap: 6px;
+    }
+    .url-row {
+      display: flex;
       gap: 6px;
     }
     .context-inner input,
@@ -85,8 +106,8 @@
       outline: none;
     }
     .context-inner textarea {
-      min-height: 90px;
-      max-height: 160px;
+      min-height: 76px;
+      max-height: 150px;
       resize: vertical;
     }
     #msgs {
@@ -99,7 +120,7 @@
       font-size: 14px;
     }
     .msg {
-      max-width: 90%;
+      max-width: 92%;
       padding: 10px 12px;
       border-radius: 12px;
       line-height: 1.48;
@@ -125,24 +146,52 @@
       font-family: monospace;
       font-size: 12px;
     }
-    .copy-btn {
+    .msg-actions {
+      display: flex;
+      gap: 6px;
       margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .copy-btn {
       background: #0b192c;
       color: #7dd3fc;
       border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 6px;
-      padding: 4px 9px;
+      padding: 4px 8px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+    }
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      padding: 6px 12px 0;
+      background: #0b1626;
+      border-top: 1px solid rgba(56, 189, 248, 0.16);
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      border-radius: 8px 8px 0 0;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #132844;
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.28);
+      border-bottom-color: #132844;
     }
     .chips {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding: 8px 12px 4px;
+      padding: 7px 12px 4px;
       background: #0b1626;
-      border-top: 1px solid rgba(56, 189, 248, 0.16);
       flex-shrink: 0;
     }
     .chip {
@@ -151,7 +200,7 @@
       border: 1px solid rgba(56, 189, 248, 0.28);
       border-radius: 999px;
       padding: 5px 11px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -183,12 +232,63 @@
       font-weight: 700;
       cursor: pointer;
     }
+    #notesDrawer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.86);
+      z-index: 50;
+      flex-direction: column;
+      padding: 14px;
+    }
+    #notesDrawer.open { display: flex; }
+    .drawer-box {
+      background: #0d1f38;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      max-height: 100%;
+      overflow: hidden;
+    }
+    .drawer-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .drawer-list {
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .note-card {
+      background: #07101d;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .note-meta {
+      color: #5eead4;
+      font-size: 10px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="title">☁️ Explainer Bot</div>
     <div class="controls">
+      <button type="button" id="notesBtn" class="hdr-btn">Notes</button>
       <select id="langSel" title="Language">
         <option value="English">EN</option>
         <option value="Punjabi">ਪੰਜਾਬੀ</option>
@@ -198,47 +298,235 @@
     </div>
   </header>
 
-  <details class="context-box" open>
+  <details class="context-box" id="ctxDetails" open>
     <summary>
-      <span>📄 Paste Article / Notes Context</span>
-      <span id="ctxCount">0 chars</span>
+      <span id="ctxStats">📄 0 words · ~0 min</span>
+      <div class="ctx-actions">
+        <button type="button" id="citeBtn" class="mini-btn">Cite</button>
+        <button type="button" id="pasteBtn" class="mini-btn">📋 Paste</button>
+      </div>
     </summary>
     <div class="context-inner">
-      <input id="titleInput" type="text" placeholder="Optional title or URL (for reference)" />
-      <textarea id="pageTextInput" placeholder="Paste the article, Wikipedia text, or notes you want explained..."></textarea>
+      <div class="url-row">
+        <input id="titleInput" type="text" placeholder="Paste URL to fetch, or optional title..." />
+        <button type="button" id="fetchUrlBtn" class="mini-btn">Fetch</button>
+      </div>
+      <textarea id="pageTextInput" placeholder="Tap Fetch for a URL, tap 📋 Paste, or type notes..."></textarea>
     </div>
   </details>
 
   <div id="msgs"></div>
 
-  <div class="chips">
-    <button type="button" class="chip" data-p="Summarize this in 3-5 clear bullet points.">Summarize</button>
-    <button type="button" class="chip" data-p="Explain this simply like I am a beginner.">Explain Simply</button>
-    <button type="button" class="chip" data-p="List and briefly define the key terms from this content.">Key Terms</button>
-    <button type="button" class="chip" data-p="What are the main takeaways or action items here?">Takeaways</button>
+  <div class="tab-bar">
+    <button type="button" class="tab-btn active" data-tab="study">Study</button>
+    <button type="button" class="tab-btn" data-tab="read">Read</button>
+    <button type="button" class="tab-btn" data-tab="dev">Dev</button>
   </div>
+  <div class="chips" id="chipBar"></div>
 
   <form id="chatForm">
     <input id="promptInput" type="text" placeholder="Ask anything or follow up..." autocomplete="off" />
     <button id="sendBtn" type="submit">Ask</button>
   </form>
 
+  <div id="notesDrawer">
+    <div class="drawer-box">
+      <div class="drawer-hdr">
+        <span>Saved Notes (Local)</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="clearNotesBtn" class="hdr-btn">Clear All</button>
+          <button type="button" id="closeNotesBtn" class="hdr-btn">✕</button>
+        </div>
+      </div>
+      <div class="drawer-list" id="notesList"></div>
+    </div>
+  </div>
+
   <script>
     const WORKER_URL = "https://page-explainer-bot.kingksd999.workers.dev";
+    const NOTES_KEY = "explainer_saved_notes_v1";
+
+    const TOOLKIT_PRESETS = {
+      study: [
+        { label: "Exam Q&A (3+2)", prompt: "Generate 3 short-answer (3-mark) questions and 2 long-answer (10-mark) questions with concise exam-ready answers based on this content." },
+        { label: "Cheat Sheet", prompt: "Extract key formulas, definitions, time/space complexities, or step-by-step rules into a compact cheat-sheet table." },
+        { label: "Bilingual Terms", prompt: "List the key technical terms side-by-side: exact English term | simple Punjabi/Hindi meaning | 1-line exam definition." },
+        { label: "Explain Simply", prompt: "Explain this simply like I am a beginner." }
+      ],
+      read: [
+        { label: "TL;DR + Check", prompt: "Give a 2-line TL;DR summary, then list 'What is missing or needs verification' from this content." },
+        { label: "Summarize", prompt: "Summarize this in 3-5 clear bullet points." },
+        { label: "Key Terms", prompt: "List and briefly define the key terms from this content." },
+        { label: "Takeaways", prompt: "What are the main takeaways or action items here?" }
+      ],
+      dev: [
+        { label: "Code Example", prompt: "Show a minimal, clean working code example (JavaScript, PHP, or C++ as most relevant) illustrating the main concept here." },
+        { label: "Debug Steps", prompt: "List the likely root causes, edge cases, and step-by-step troubleshooting checks for this topic." },
+        { label: "Architecture", prompt: "Break down the architecture, inputs, outputs, and workflow of this concept in bullet steps." }
+      ]
+    };
+
     const msgs = document.getElementById("msgs");
     const langSel = document.getElementById("langSel");
     const clearBtn = document.getElementById("clearBtn");
+    const ctxDetails = document.getElementById("ctxDetails");
+    const ctxStats = document.getElementById("ctxStats");
     const titleInput = document.getElementById("titleInput");
+    const fetchUrlBtn = document.getElementById("fetchUrlBtn");
     const pageTextInput = document.getElementById("pageTextInput");
-    const ctxCount = document.getElementById("ctxCount");
+    const pasteBtn = document.getElementById("pasteBtn");
+    const citeBtn = document.getElementById("citeBtn");
+    const chipBar = document.getElementById("chipBar");
     const promptInput = document.getElementById("promptInput");
     const chatForm = document.getElementById("chatForm");
+    const notesBtn = document.getElementById("notesBtn");
+    const notesDrawer = document.getElementById("notesDrawer");
+    const closeNotesBtn = document.getElementById("closeNotesBtn");
+    const clearNotesBtn = document.getElementById("clearNotesBtn");
+    const notesList = document.getElementById("notesList");
 
     let chatHistory = [];
 
-    pageTextInput.addEventListener("input", () => {
-      ctxCount.textContent = pageTextInput.value.trim().length + " chars";
+    function updateStats() {
+      const txt = pageTextInput.value.trim();
+      const words = txt ? txt.split(/\s+/).length : 0;
+      const mins = Math.max(words ? 1 : 0, Math.ceil(words / 200));
+      ctxStats.textContent = `📄 ${words} words · ~${mins} min`;
+    }
+    pageTextInput.addEventListener("input", updateStats);
+
+    function renderChips(tab) {
+      chipBar.innerHTML = "";
+      (TOOLKIT_PRESETS[tab] || TOOLKIT_PRESETS.study).forEach((p) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = p.label;
+        b.onclick = () => askBot(p.prompt);
+        chipBar.appendChild(b);
+      });
+    }
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("active"));
+        btn.classList.add("active");
+        renderChips(btn.dataset.tab);
+      };
     });
+    renderChips("study");
+
+    pasteBtn.addEventListener("click", async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text && text.trim()) {
+          pageTextInput.value = text.trim();
+          updateStats();
+          ctxDetails.open = true;
+          pasteBtn.textContent = "✓ Pasted";
+        } else {
+          pasteBtn.textContent = "Empty";
+        }
+      } catch (_) {
+        ctxDetails.open = true;
+        pageTextInput.focus();
+        pasteBtn.textContent = "Hold to Paste";
+      }
+      setTimeout(() => { pasteBtn.textContent = "📋 Paste"; }, 1400);
+    });
+
+    citeBtn.addEventListener("click", async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const src = titleInput.value.trim() || "Mobile Notes";
+      const date = new Date().toISOString().slice(0, 10);
+      const cite = `Title/Source: ${src}\nAccessed: ${date}\nNote: `;
+      await copyText(cite);
+      citeBtn.textContent = "Copied!";
+      setTimeout(() => { citeBtn.textContent = "Cite"; }, 1400);
+    });
+
+    async function fetchFromUrl(rawUrl) {
+      const u = (rawUrl || titleInput.value).trim();
+      if (!u) return;
+      fetchUrlBtn.textContent = "...";
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "fetch_url", url: u })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          addMsg("Could not fetch URL: " + (data.error || "Blocked by site") + ". Paste text manually instead.", false);
+        } else {
+          titleInput.value = data.title || u;
+          pageTextInput.value = data.text || "";
+          updateStats();
+          addMsg(`Fetched **${data.title || u}** (${(data.text || "").length} chars). Pick a toolkit button below.`, false);
+        }
+      } catch (err) {
+        addMsg("Fetch failed: " + (err.message || "Network error"), false);
+      }
+      fetchUrlBtn.textContent = "Fetch";
+    }
+    fetchUrlBtn.onclick = () => fetchFromUrl();
+
+    const params = new URLSearchParams(location.search);
+    const sharedUrl = params.get("url") || (params.get("text") || "").match(/https?:\/\/\S+/)?.[0] || "";
+    const sharedTitle = params.get("title") || "";
+    if (sharedUrl) {
+      titleInput.value = sharedUrl;
+      fetchFromUrl(sharedUrl);
+    } else if (sharedTitle || params.get("text")) {
+      titleInput.value = sharedTitle;
+      pageTextInput.value = params.get("text") || "";
+      updateStats();
+    }
+
+    function getSavedNotes() {
+      try { return JSON.parse(localStorage.getItem(NOTES_KEY) || "[]"); } catch { return []; }
+    }
+    function saveNote(title, reply) {
+      const notes = getSavedNotes();
+      notes.unshift({ title: title || "Note", date: new Date().toLocaleString(), reply: reply.slice(0, 2000) });
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes.slice(0, 20)));
+    }
+    function renderNotes() {
+      const notes = getSavedNotes();
+      notesList.innerHTML = notes.length ? "" : "<div style='color:#94a3b8;font-size:12px;'>No saved notes yet. Tap Save Note on any bot reply.</div>";
+      notes.forEach((n, idx) => {
+        const card = document.createElement("div");
+        card.className = "note-card";
+        const meta = document.createElement("div");
+        meta.className = "note-meta";
+        const tSpan = document.createElement("span");
+        tSpan.textContent = n.title;
+        const dSpan = document.createElement("span");
+        dSpan.textContent = n.date;
+        meta.append(tSpan, dSpan);
+
+        const body = document.createElement("div");
+        body.style.whiteSpace = "pre-wrap";
+        body.textContent = n.reply;
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "copy-btn";
+        del.style.marginTop = "6px";
+        del.textContent = "Delete";
+        del.onclick = () => {
+          const all = getSavedNotes();
+          all.splice(idx, 1);
+          localStorage.setItem(NOTES_KEY, JSON.stringify(all));
+          renderNotes();
+        };
+        card.append(meta, body, del);
+        notesList.appendChild(card);
+      });
+    }
+    notesBtn.onclick = () => { renderNotes(); notesDrawer.classList.add("open"); };
+    closeNotesBtn.onclick = () => notesDrawer.classList.remove("open");
+    clearNotesBtn.onclick = () => { localStorage.removeItem(NOTES_KEY); renderNotes(); };
 
     function appendFormatted(target, text) {
       const regex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
@@ -275,62 +563,60 @@
       return ok;
     }
 
-    function addMsg(text, isUser, copyable = false) {
+    function addMsg(text, isUser, withActions = false) {
       const d = document.createElement("div");
       d.className = "msg " + (isUser ? "user" : "bot");
       const content = document.createElement("div");
       appendFormatted(content, text);
       d.appendChild(content);
 
-      let copyBtn = null;
-      function attachCopy() {
-        if (copyBtn) return;
-        copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "copy-btn";
-        copyBtn.textContent = "Copy Reply";
+      let actRow = null;
+      function attachActions() {
+        if (actRow) return;
+        actRow = document.createElement("div");
+        actRow.className = "msg-actions";
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button"; copyBtn.className = "copy-btn"; copyBtn.textContent = "Copy";
         copyBtn.onclick = async () => {
           const ok = await copyText(content.textContent || "");
-          copyBtn.textContent = ok ? "Copied!" : "Copy failed";
-          setTimeout(() => { copyBtn.textContent = "Copy Reply"; }, 1400);
+          copyBtn.textContent = ok ? "Copied!" : "Failed";
+          setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
         };
-        d.appendChild(copyBtn);
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button"; saveBtn.className = "copy-btn"; saveBtn.textContent = "Save Note";
+        saveBtn.onclick = () => {
+          saveNote(titleInput.value.trim() || "Saved Explanation", content.textContent || "");
+          saveBtn.textContent = "Saved!";
+          setTimeout(() => { saveBtn.textContent = "Save Note"; }, 1200);
+        };
+        actRow.append(copyBtn, saveBtn);
+        d.appendChild(actRow);
       }
 
-      if (!isUser && copyable) attachCopy();
+      if (!isUser && withActions) attachActions();
       msgs.appendChild(d);
       msgs.scrollTop = msgs.scrollHeight;
 
       return {
-        setText(newText, makeCopyable) {
+        setText(newText, makeAct) {
           content.innerHTML = "";
           appendFormatted(content, newText);
-          if (makeCopyable) attachCopy();
+          if (makeAct) attachActions();
           msgs.scrollTop = msgs.scrollHeight;
         }
       };
     }
 
     function showWelcome() {
-      addMsg("Paste any text in the box above and tap a quick button or ask a question below.", false);
+      addMsg("Paste a URL & tap **Fetch**, or tap **📋 Paste** for text. Use **Study / Read / Dev** tabs below.", false);
     }
-
     showWelcome();
 
-    clearBtn.onclick = () => {
-      chatHistory = [];
-      msgs.innerHTML = "";
-      showWelcome();
-    };
-
-    document.querySelectorAll(".chip").forEach((btn) => {
-      btn.onclick = () => askBot(btn.dataset.p);
-    });
+    clearBtn.onclick = () => { chatHistory = []; msgs.innerHTML = ""; showWelcome(); };
 
     async function askBot(overridePrompt) {
       const q = (typeof overridePrompt === "string" ? overridePrompt : promptInput.value).trim();
       if (!q) return;
-
       addMsg(q, true);
       if (typeof overridePrompt !== "string") promptInput.value = "";
       const wait = addMsg("Thinking...", false);
@@ -348,34 +634,20 @@
             language: langSel.value
           })
         });
-
-        const raw = await res.text();
-        let data;
-        try {
-          data = JSON.parse(raw);
-        } catch {
-          wait.setText("Non-JSON response (HTTP " + res.status + "): " + raw.slice(0, 160), false);
-          return;
-        }
-
+        const data = await res.json();
         if (!res.ok) {
           wait.setText("Error: " + (data.error || "HTTP " + res.status), false);
           return;
         }
-
         const reply = data.reply || "No response from worker.";
         wait.setText(reply, true);
-        chatHistory.push({ role: "user", content: q });
-        chatHistory.push({ role: "assistant", content: reply });
+        chatHistory.push({ role: "user", content: q }, { role: "assistant", content: reply });
       } catch (err) {
         wait.setText("Request failed: " + (err.message || "Network error"), false);
       }
     }
 
-    chatForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      askBot();
-    });
+    chatForm.addEventListener("submit", (e) => { e.preventDefault(); askBot(); });
   </script>
 </body>
 </html>
