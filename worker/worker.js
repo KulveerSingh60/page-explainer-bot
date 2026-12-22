@@ -117,6 +117,13 @@ export default {
 
       messages.push({ role: "user", content: prompt });
 
+      if (!env || !env.AI || typeof env.AI.run !== "function") {
+        return new Response(
+          JSON.stringify({ error: "Workers AI binding 'AI' is missing." }),
+          { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
+
       const aiResponse = await env.AI.run(MODEL, {
         max_tokens: 1536,
         messages
