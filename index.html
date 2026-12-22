@@ -455,7 +455,15 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "fetch_url", url: u })
         });
-        const data = await res.json();
+        const raw = await res.text();
+        let data = {};
+        try {
+          data = raw ? JSON.parse(raw) : {};
+        } catch {
+          addMsg("Non-JSON response from Worker (HTTP " + res.status + ").", false);
+          fetchUrlBtn.textContent = "Fetch";
+          return;
+        }
         if (!res.ok || !data.ok) {
           addMsg("Could not fetch URL: " + (data.error || "Blocked by site") + ". Paste text manually instead.", false);
         } else {
@@ -635,14 +643,13 @@
           })
         });
         const raw = await res.text();
-let data = {};
-try {
-  data = raw ? JSON.parse(raw) : {};
-} catch {
-  addMsg("Non-JSON response from Worker (HTTP " + res.status + ").", false);
-  fetchUrlBtn.textContent = "Fetch";
-  return;
-}
+        let data = {};
+        try {
+          data = raw ? JSON.parse(raw) : {};
+        } catch {
+          wait.setText("Non-JSON response from Worker (HTTP " + res.status + ").", false);
+          return;
+        }
         if (!res.ok) {
           wait.setText("Error: " + (data.error || "HTTP " + res.status), false);
           return;
